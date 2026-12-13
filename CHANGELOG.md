@@ -27,3 +27,18 @@
 - **Decision & justification:** I choose A because App only needs the city and units after Search is pressed, so SearchBar can keep the typing state itself and pass just one prop (onSearch). That way only the small form re-renders on each key press, not the whole App.
 
 - **Concepts explained:** Components, props vs state, lifting state up, controlled inputs. setCity saves the new text into the city state, which makes React re-render SearchBar, so the input shows the updated value.
+
+## 2026-12-13 — Feature 3: handling old weather requests
+
+- **Did:** Explored the Open-Meteo API and planned what the user sees for each status.
+- Planned what the user sees for each status:
+  `idle` → "No searches yet.",
+  `loading` → loading message,
+  `success` → weather,
+  `error` → a readable message for "city not found" and for "service problem or no internet".
+
+- **Options considered:** (A) ignore old answers with a flag; (B) abort the old request with `AbortController`. Compared: whether the old request stops, how `catch` handles a cancelled fetch, and what the second request needs.
+
+- **Decision & justification:** I choose B because it actually cancels the old request instead of letting it finish. I'll pass the same signal to both fetches, and in catch I'll check if the request was aborted, so the user doesn't see an error for a search they replaced.
+
+- **Concepts explained:** Race condition: when two requests answer in the wrong order, the page can show the wrong city. An effect's cleanup runs before the next effect and on unmount. An aborted `fetch` throws an `AbortError`, which is not a real error for the user.
