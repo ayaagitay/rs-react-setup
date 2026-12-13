@@ -42,3 +42,13 @@
 - **Decision & justification:** I choose B because it actually cancels the old request instead of letting it finish. I'll pass the same signal to both fetches, and in catch I'll check if the request was aborted, so the user doesn't see an error for a search they replaced.
 
 - **Concepts explained:** Race condition: when two requests answer in the wrong order, the page can show the wrong city. An effect's cleanup runs before the next effect and on unmount. An aborted `fetch` throws an `AbortError`, which is not a real error for the user.
+
+## 2026-12-14 — Feature 4: state tool for the saved list
+
+- **Did:** Listed the five ways the saved list can change: add, remove, refetch starts, refetch succeeds, refetch fails.
+
+- **Options considered:** (A) `useState`; (B) `useReducer`. Compared: where to look if a city has the wrong status, how to test the update logic without a component, and how much there is to write and learn.
+
+- **Decision & justification:** Choose `useReducer` because the saved list has five kinds of updates (add, remove, and the fetch lifecycle per item). A reducer keeps all update rules in one pure function that can be tested without React, like `describeWeather`.
+
+- **Concepts explained:** A reducer takes the current state and an action, and returns the new state. Pure means the same input always gives the same output, and nothing outside is changed.
