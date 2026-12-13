@@ -6,13 +6,26 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { SearchBar } from './SearchBar';
+import { useState } from 'react';
+import { SearchBar } from './components/SearchBar';
+import type { Units } from './types';
 
 export function App() {
+  const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
+
+  function handleSearch(city: string, units: Units) {
+    setLastSearch({ city, units });
+  }
+
   return (
     <main>
       <h1>Weather Dashboard — start here</h1>
-      <SearchBar />
+      <SearchBar onSearch={handleSearch} />
+      {lastSearch && (
+        <p>
+          You searched: {lastSearch.city} ({lastSearch.units})
+        </p>
+      )}
     </main>
   );
 }

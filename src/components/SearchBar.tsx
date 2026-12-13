@@ -1,12 +1,22 @@
-import { useState } from 'react';
-import type { Units } from './types';
+import { useState, type SubmitEvent } from 'react';
+import type { Units } from '../types';
+interface SearchBarProps {
+  onSearch: (city: string, units: Units) => void;
+}
 
-export function SearchBar() {
+export function SearchBar({ onSearch }: SearchBarProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
 
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = city.trim();
+    if (trimmed === '') return;
+    onSearch(trimmed, units);
+  }
+
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <label>
         City
         <input
@@ -26,6 +36,9 @@ export function SearchBar() {
           <option value="imperial">Imperial (°F)</option>
         </select>
       </label>
+      <button type="submit" disabled={city.trim() === ''}>
+        Search
+      </button>
     </form>
   );
 }
