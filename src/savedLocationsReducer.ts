@@ -22,6 +22,25 @@ export function savedLocationsReducer(
     case 'removed':
       return state.filter((location) => location.id !== action.id);
 
+    case 'fetchStarted':
+      return state.map((location) =>
+        location.id === action.id ? { ...location, status: 'loading', error: undefined } : location,
+      );
+
+    case 'fetchSucceeded':
+      return state.map((location) =>
+        location.id === action.id
+          ? { ...location, status: 'success', weather: action.weather, error: undefined }
+          : location,
+      );
+
+    case 'fetchFailed':
+      return state.map((location) =>
+        location.id === action.id
+          ? { ...location, status: 'error', error: action.error }
+          : location,
+      );
+
     default:
       return state;
   }
