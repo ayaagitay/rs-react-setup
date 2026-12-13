@@ -6,16 +6,46 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SearchBar } from './components/SearchBar';
-import type { Units } from './types';
+import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
+import type { Status, Units } from './types';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
+  const [status, setStatus] = useState<Status>('idle');
+  const [weather, setWeather] = useState<WeatherResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
   }
+
+  useEffect(() => {
+    if (lastSearch === null) return;
+
+    const controller = new AbortController();
+
+    async function loadWeather(city: string, units: Units) {
+      setStatus('loading');
+      setError(null);
+      try {
+        const result = await fetchWeather(city, units, controller.signal);
+
+        setWeather(result);
+        setStatus('success');
+      } catch (caughtError) {
+        if (controller.signal.aborted) return;
+
+        setError(toErrorMessage(caughtError));
+        setStatus('error');
+      }
+    }
+
+    loadWeather(lastSearch.city, lastSearch.units);
+
+    return () => controller.abort();
+  }, [lastSearch]);
 
   return (
     <main>
@@ -24,15 +54,27 @@ export function App() {
         <h2>Search Bar</h2>
         <SearchBar onSearch={handleSearch} />
       </section>
+
       <section>
         <h2>Last searched result</h2>
-        {lastSearch ? (
+        {lastSearch && (
           <p>
             You searched: {lastSearch.city} ({lastSearch.units})
           </p>
-        ) : (
-          <p>No searches yet.</p>
         )}
+
+        {status === 'idle' && <p>No searches yet.</p>}
+
+        {status === 'loading' && <output>Loading weather…</output>}
+
+        {status === 'success' && weather && (
+          <p>
+            {weather.name}: {Math.round(weather.temperature)}
+            {lastSearch?.units === 'imperial' ? '°F' : '°C'}
+          </p>
+        )}
+
+        {status === 'error' && <p role="alert">{error}</p>}
       </section>
     </main>
   );
