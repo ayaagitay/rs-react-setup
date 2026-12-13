@@ -21,7 +21,7 @@ export function App() {
     <main>
       <h1>Weather Dashboard</h1>
       <section>
-        <h2>Search Bas</h2>
+        <h2>Search Bar</h2>
         <SearchBar onSearch={handleSearch} />
       </section>
       <section>
