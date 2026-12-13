@@ -19,13 +19,21 @@ export function App() {
 
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <SearchBar onSearch={handleSearch} />
-      {lastSearch && (
-        <p>
-          You searched: {lastSearch.city} ({lastSearch.units})
-        </p>
-      )}
+      <h1>Weather Dashboard</h1>
+      <section>
+        <h2>Search Bas</h2>
+        <SearchBar onSearch={handleSearch} />
+      </section>
+      <section>
+        <h2>Last searched result</h2>
+        {lastSearch ? (
+          <p>
+            You searched: {lastSearch.city} ({lastSearch.units})
+          </p>
+        ) : (
+          <p>No searches yet.</p>
+        )}
+      </section>
     </main>
   );
 }
