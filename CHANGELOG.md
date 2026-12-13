@@ -17,3 +17,13 @@
   - Oxlint finds code problems; Oxfmt fixes formatting; Husky runs the checks before each commit.
   - `@ts-ignore` hides TypeScript errors on the next line; `any` turns off type checking for a value.
   - pnpm and npm do the same job, but shouldn't be mixed in one project (each has its own lock file).
+
+## 2026-12-13 — Feature 2: where the search form state lives
+
+- **Did:** Added shared types in `src/types.ts`. Built the first part of `SearchBar`, a controlled city input, and showed it in `App`.
+
+- **Options considered:** (A) `SearchBar` owns the city text and units; (B) `App` owns them and passes them down. Compared: who needs the values while typing, how many props are needed, what re-renders on each key press, and whether anything outside the form must control it.
+
+- **Decision & justification:** I choose A because App only needs the city and units after Search is pressed, so SearchBar can keep the typing state itself and pass just one prop (onSearch). That way only the small form re-renders on each key press, not the whole App.
+
+- **Concepts explained:** Components, props vs state, lifting state up, controlled inputs. setCity saves the new text into the city state, which makes React re-render SearchBar, so the input shows the updated value.
