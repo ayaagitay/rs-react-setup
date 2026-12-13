@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
 import type { Status, Units } from './types';
+import { describeWeather } from './weatherDescription';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
@@ -70,7 +71,7 @@ export function App() {
         {status === 'success' && weather && (
           <p>
             {weather.name}: {Math.round(weather.temperature)}
-            {lastSearch?.units === 'imperial' ? '°F' : '°C'}
+            {lastSearch?.units === 'imperial' ? '°F' : '°C'}, {describeWeather(weather.code)}
           </p>
         )}
 
