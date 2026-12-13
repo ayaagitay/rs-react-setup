@@ -52,3 +52,25 @@
 - **Decision & justification:** Choose `useReducer` because the saved list has five kinds of updates (add, remove, and the fetch lifecycle per item). A reducer keeps all update rules in one pure function that can be tested without React, like `describeWeather`.
 
 - **Concepts explained:** A reducer takes the current state and an action, and returns the new state. Pure means the same input always gives the same output, and nothing outside is changed.
+
+## 2026-12-14 — Feature 4: which temperature units to save
+
+- **Did:** Followed one saved city (12°C / 53.6°F) through search, save, show and refetch for each option.
+
+- **Options considered:** (A) always fetch Celsius and convert when showing; (B) fetch in the chosen units, convert to Celsius when saving and back when showing; (C) save the number as it came and use `units` to know what it means. Compared: whether the name `tempC` is always true, how many conversions are needed, and what Feature 3 asks for.
+
+- **Decision & justification:** Choose B because it fetches in the selected units as Feature 3 asks, and still stores real Celsius so the name `tempC` is always true; the cost is one conversion when saving and one when showing.
+
+- **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 4: what to show when a refetch fails
+
+- **Did:** Added `fetchStarted`, `fetchSucceeded` and `fetchFailed` to the reducer.
+
+- **Options considered:** Keep the old weather or clear it. Compared: what the user sees after a failed refetch, and whether old weather is useful or misleading.
+
+- **Decision & justification:** Keep the old weather when a refetch fails because it's still useful to the user, and `fetchedAt` shows how old it is, so it isn't misleading.
+
+- **Concepts explained:** `map` returns a new array with one changed copy. React compares the old and new array, so changing the old one with `push` may not update the page.
+
+- **Skills used:** /log-decision
