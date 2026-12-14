@@ -157,3 +157,15 @@
 - **Known limit:** If the list is broken and the user presses Save, the reducer crashes in `App`, outside the boundary, so the whole page goes blank.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 7: the button that tests the boundary
+
+- **Did:** Added the Error Boundary around the saved list. Planned a test button for it.
+
+- **Options considered:** (A) a small component inside the boundary with its own state; (B) state in `App`, passed down to `SavedLocations`. Compared: whether "Try again" brings the list back, and whether the real list needs code only for testing.
+
+- **Decision & justification:** Choose A because the crash state lives inside the boundary, so "Try again" resets it and the list comes back, while state in `App` would stay true and crash again. It also keeps test-only code out of the real `SavedLocations` component: just one small new file and one line in `App`.
+
+- **Concepts explained:** A boundary catches errors only while components are being drawn, not inside click handlers. So the click changes state, and the next draw throws.
+
+- **Skills used:** /log-decision

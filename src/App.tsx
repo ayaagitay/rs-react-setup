@@ -16,6 +16,7 @@ import { savedLocationsReducer } from './savedLocationsReducer';
 import { SavedLocations } from './components/SavedLocations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { CrashButton } from './components/CrashButton';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
@@ -117,6 +118,7 @@ export function App() {
         <h2>Saved locations</h2>
         <ErrorBoundary onClear={() => dispatch({ type: 'cleared' })}>
           <SavedLocations locations={savedLocations} dispatch={dispatch} />
+          <CrashButton />
         </ErrorBoundary>
       </section>
     </main>
