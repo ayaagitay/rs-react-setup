@@ -191,3 +191,15 @@
 - **Decision & justification:** Choose B so the tests wouldn't break while code was still moving into new components and hooks.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 8: how to fake the network
+
+- **Did:** Tested the reducer, the temperature conversions, the weather descriptions and `useLocalStorage`. Next are the parts that use the network.
+
+- **Options considered:** (A) fake `fetch` with `vi.spyOn`; (B) fake my own `weather.ts` with `vi.mock`; (C) MSW, a library that catches the requests. Compared: which of my code really runs in the test, and whether it needs a new library.
+
+- **Decision & justification:** Choose A for both `weather.ts` and `App`. To test `weather.ts` its own code must really run, so I can't replace it with B. In `App` tests the whole chain runs, including my real `fetchWeather`. It is one tool to learn and no new library, unlike C. The fake answers by URL, so it can serve both the geocoding and the forecast request.
+
+- **Concepts explained:** Everything before the fake runs for real. `vi.spyOn` replaces a function during a test, and `vi.restoreAllMocks` puts the real one back.
+
+- **Skills used:** /log-decision
