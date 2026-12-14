@@ -13,6 +13,7 @@ import type { Status, Units, SavedLocation } from './types';
 import { describeWeather } from './weatherDescription';
 import { toCelsius } from './temperature';
 import { savedLocationsReducer } from './savedLocationsReducer';
+import { SavedLocations } from './components/SavedLocations';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
@@ -108,15 +109,7 @@ export function App() {
 
       <section>
         <h2>Saved locations</h2>
-        {savedLocations.length === 0 ? (
-          <p>No saved locations yet.</p>
-        ) : (
-          <ul>
-            {savedLocations.map((location) => (
-              <li key={location.id}>{location.name}</li>
-            ))}
-          </ul>
-        )}
+        <SavedLocations locations={savedLocations} dispatch={dispatch} />
       </section>
     </main>
   );

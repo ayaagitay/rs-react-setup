@@ -1,6 +1,6 @@
 import type { SavedLocation } from './types';
 
-type SavedLocationsAction =
+export type SavedLocationsAction =
   | { type: 'added'; location: SavedLocation }
   | { type: 'removed'; id: string }
   | { type: 'fetchStarted'; id: string }

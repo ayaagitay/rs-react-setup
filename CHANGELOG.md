@@ -84,3 +84,15 @@
 - **Decision & justification:** Choose B with the units in the id (latitude, longitude, units), because saving the same city twice in the same units shouldn't create a duplicate, but saving it once in metric and once in imperial should be allowed. The reducer skips `added` if that id already exists.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 4: where the saved list code lives
+
+- **Did:** Planned splitting the saved list out of `App`.
+
+- **Options considered:** (A) everything in `App`; (B) one `SavedLocations` component for the whole list; (C) `SavedLocations` for the list and one component per city. Compared: refetching two cities at once, removing a city while it's loading, and how many files and props are needed.
+
+- **Decision & justification:** Choose C because each city gets its own component with its own effect, so London and Paris can load at the same time, and removing a city unmounts its component, so the cleanup aborts its request automatically. The cost is two small files and passing `dispatch` down.
+
+- **Concepts explained:** Hooks can't be called inside a loop, only at the top level of a component. When a component leaves the page (unmounts), its effect's cleanup runs.
+
+- **Skills used:** /log-decision
