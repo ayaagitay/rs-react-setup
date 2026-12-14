@@ -253,3 +253,15 @@
 - **Concepts explained:** The `max-lines-per-function` lint rule warns when a function has more than 50 lines. A custom hook is a function whose name starts with `use` and that can call other hooks.
 
 - **Skills used:** /log-decision
+
+## 2026-12-15 — Splitting App again
+
+- **Did:** Moved building a saved city into its own function and the result area into its own component.
+
+- **Options considered:** (A) move building the saved city into a plain function; (B) move the result area into a component; (C) both. Compared: what `App` needs to know, what can be tested without drawing anything, the number of props, and the length of `App` (A 51 lines, B 57, C 43). For the save time: `App` passes it in, or the function reads the clock itself.
+
+- **Decision & justification:** Choose C, because `App` doesn't need to know how a saved city is built, so A becomes a pure function I can test without drawing anything. And B, even with five props, gives the result area its own component, so `App` only connects the parts and stays well under 50 lines instead of sitting right at the limit. `App` passes the time in, because with `Date.now()` inside, the function isn't pure: the same weather gives a different result every time. If `App` passes it in, my test can check the exact `fetchedAt` instead of just "any number". The clock is read in `App`, at the moment the user clicks Save, which is where it belongs.
+
+- **Concepts explained:** A pure function always gives the same result for the same input and changes nothing outside itself.
+
+- **Skills used:** /log-decision

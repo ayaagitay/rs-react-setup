@@ -1,45 +1,35 @@
 import { useState } from 'react';
 import { SearchBar } from './components/SearchBar';
-import type { Units, SavedLocation } from './types';
-import { toCelsius } from './temperature';
+import type { Units } from './types';
 import { SavedLocations } from './components/SavedLocations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CrashButton } from './components/CrashButton';
-import { WeatherCard } from './components/WeatherCard';
 import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { createSavedLocation } from './createSavedLocation';
+import { SearchResult } from './components/SearchResult';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
   const { status, weather, error } = useWeatherSearch(lastSearch);
   const { savedLocations, dispatch } = useSavedLocations();
+
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
   }
 
   function handleSave() {
     if (weather === null || lastSearch === null) return;
-
-    const location: SavedLocation = {
-      id: `${weather.latitude},${weather.longitude},${lastSearch.units}`,
-      name: weather.name,
-      latitude: weather.latitude,
-      longitude: weather.longitude,
-      units: lastSearch.units,
-      weather: {
-        tempC: toCelsius(weather.temperature, lastSearch.units),
-        code: weather.code,
-        fetchedAt: Date.now(),
-      },
-      status: 'success',
-    };
-
-    dispatch({ type: 'added', location });
+    dispatch({
+      type: 'added',
+      location: createSavedLocation(weather, lastSearch.units, Date.now()),
+    });
   }
 
   return (
     <main>
       <h1>Weather Dashboard</h1>
+
       <section>
         <h2>Search Bar</h2>
         <SearchBar onSearch={handleSearch} />
@@ -47,21 +37,13 @@ export function App() {
 
       <section>
         <h2>Last searched result</h2>
-        {lastSearch && (
-          <p>
-            You searched: {lastSearch.city} ({lastSearch.units})
-          </p>
-        )}
-
-        {status === 'idle' && <p>No searches yet.</p>}
-
-        {status === 'loading' && <output>Loading weather…</output>}
-
-        {status === 'success' && weather && lastSearch && (
-          <WeatherCard weather={weather} units={lastSearch.units} onSave={handleSave} />
-        )}
-
-        {status === 'error' && <p role="alert">{error}</p>}
+        <SearchResult
+          lastSearch={lastSearch}
+          status={status}
+          weather={weather}
+          error={error}
+          onSave={handleSave}
+        />
       </section>
 
       <section className="saved">
