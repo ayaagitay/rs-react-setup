@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SavedLocation } from '../types';
 import { SavedLocations } from './SavedLocations';
 
@@ -54,5 +54,53 @@ describe('SavedLocations', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('No internet');
     expect(screen.getByText(/50°F, Overcast/)).toBeInTheDocument();
+  });
+});
+
+describe('SavedLocations while refetching', () => {
+  const loadingLondon: SavedLocation = { ...london, status: 'loading' };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows Loading and disables Refetch', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ current: { temperature_2m: 68, weather_code: 0 } }),
+    );
+    render(<SavedLocations locations={[loadingLondon]} dispatch={vi.fn()} />);
+
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refetch' })).toBeDisabled();
+  });
+
+  it('passes on the new weather', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ current: { temperature_2m: 68, weather_code: 0 } }),
+    );
+    const dispatch = vi.fn();
+    render(<SavedLocations locations={[loadingLondon]} dispatch={dispatch} />);
+
+    await waitFor(() => {
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'fetchSucceeded',
+        id: 'london',
+        weather: { tempC: 20, code: 0, fetchedAt: expect.any(Number) },
+      });
+    });
+  });
+
+  it('passes on the error when the server fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 500 }));
+    const dispatch = vi.fn();
+    render(<SavedLocations locations={[loadingLondon]} dispatch={dispatch} />);
+
+    await waitFor(() => {
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'fetchFailed',
+        id: 'london',
+        error: expect.stringContaining('Please try again later'),
+      });
+    });
   });
 });
