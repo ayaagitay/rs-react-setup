@@ -229,3 +229,15 @@
 - **Concepts explained:** CSS Grid puts boxes into columns. A media query adds the second column only when the screen is wide enough.
 
 - **Skills used:** /log-decision
+
+## 2026-12-15 — Deploying the app
+
+- **Did:** Added the layout and published the app: https://ayaagitay.github.io/rs-react-setup/functional-components/
+
+- **Options considered:** (A) GitHub Pages; (B) Netlify; (C) Vercel. Compared: whether another account is needed, how much there is to set up, and how the site is updated.
+
+- **Decision & justification:** Choose GitHub Pages because the starter already includes a deploy workflow for it, so there was not need another account or service like Netlify or Vercel. It also deploys automatically after the CI checks pass, so only code whose tests and coverage pass goes live, and every new push updates the site without me building and uploading it by hand.
+
+- **Concepts explained:** GitHub Actions runs the checks after every push. When they pass, a second workflow builds the app and publishes it.
+
+- **Skills used:** /log-decision
