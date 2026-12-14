@@ -52,6 +52,8 @@ export function SavedLocationItem({ location, dispatch }: SavedLocationItemProps
           updated {new Date(location.weather.fetchedAt).toLocaleTimeString()}
         </p>
       )}
+      {status === 'loading' && <output>Loading…</output>}
+      {status === 'error' && <p role="alert">{location.error}</p>}
       <button
         type="button"
         onClick={() => dispatch({ type: 'fetchStarted', id })}
