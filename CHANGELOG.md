@@ -203,3 +203,17 @@
 - **Concepts explained:** Everything before the fake runs for real. `vi.spyOn` replaces a function during a test, and `vi.restoreAllMocks` puts the real one back.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 8: how to test the components
+
+- **Did:** Tested all the helper functions, `useLocalStorage` and the weather requests (38 tests, 64% statement coverage). Next are the components.
+
+- **Options considered:** (A) draw one component at a time with fake props; (B) draw the whole `App` with a fake `fetch`; (C) both. Compared: whether a wrong connection between parts is noticed, and how fast a failing test shows where the mistake is.
+
+- **Decision & justification:** Choose C. A can't notice when `App` connects things wrongly (like giving `WeatherCard` the wrong units), while B does. But when a test fails, A shows faster which component has the mistake. So A is for the single components (`SearchBar`, `WeatherCard`, `SavedLocations`, `ErrorBoundary`) and B is for `App`, to check that everything works together with the fake server.
+
+- **Behaviour or detail:** My tests check what the user can see and do: the text on the page, which buttons are enabled or disabled, and what changes after typing or clicking, like a city appearing or disappearing from the list. They don't check details inside my code, like state variable values or which hooks were called, because those can change without the user noticing anything.
+
+- **Concepts explained:** `vi.fn()` is a fake function that remembers its calls, so a test can check what a component passes on.
+
+- **Skills used:** /log-decision
