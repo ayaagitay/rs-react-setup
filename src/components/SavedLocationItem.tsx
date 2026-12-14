@@ -49,7 +49,7 @@ export function SavedLocationItem({ location, dispatch }: SavedLocationItemProps
         <p>
           {Math.round(fromCelsius(location.weather.tempC, location.units))}
           {location.units === 'imperial' ? '°F' : '°C'}, {describeWeather(location.weather.code)},
-          updated {new Date(location.weather.fetchedAt).toLocaleTimeString()}
+          updated {new Date(location.weather.fetchedAt).toLocaleString()}
         </p>
       )}
       {status === 'loading' && <output>Loading…</output>}

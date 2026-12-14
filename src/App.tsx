@@ -14,14 +14,15 @@ import { describeWeather } from './weatherDescription';
 import { toCelsius } from './temperature';
 import { savedLocationsReducer } from './savedLocationsReducer';
 import { SavedLocations } from './components/SavedLocations';
+import { useLocalStorage } from './hooks/useLocalStorage';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [weather, setWeather] = useState<WeatherResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
-
+  const [storedLocations, saveLocations] = useLocalStorage<SavedLocation[]>('savedLocations', []);
+  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, storedLocations);
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
   }
@@ -71,6 +72,10 @@ export function App() {
 
     return () => controller.abort();
   }, [lastSearch]);
+
+  useEffect(() => {
+    saveLocations(savedLocations);
+  }, [savedLocations, saveLocations]);
 
   return (
     <main>

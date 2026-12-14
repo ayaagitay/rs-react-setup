@@ -13,7 +13,9 @@ export function useLocalStorage<T>(key: string, startValue: T): [T, (value: T) =
 
   const save = useCallback(
     (value: T) => {
-      localStorage.setItem(key, JSON.stringify(value));
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
     },
     [key],
   );
