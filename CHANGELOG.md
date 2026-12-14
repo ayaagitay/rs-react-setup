@@ -169,3 +169,15 @@
 - **Concepts explained:** A boundary catches errors only while components are being drawn, not inside click handlers. So the click changes state, and the next draw throws.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Splitting App into smaller parts
+
+- **Did:** Planned how to split `App` (106 lines, three jobs).
+
+- **Options considered:** For each job (getting the weather, showing the result, saving cities): keep it in `App`, move it into a component, or move it into a custom hook. Compared: what the user sees or doesn't see, how `handleSave` gets what it needs, and what is easier to test alone.
+
+- **Decision & justification:** Showing moves into a `WeatherCard` component. Getting moves into `useWeatherSearch` and saving into `useSavedLocations`, because the hooks can be tested without drawing the whole page. Both hooks return their values to `App`, so `handleSave` stays there. `App` becomes the place that connects the parts.
+
+- **Concepts explained:** Components hold what the user sees; custom hooks hold state and effects the user doesn't see.
+
+- **Skills used:** /log-decision

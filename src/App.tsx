@@ -10,13 +10,13 @@ import { useState, useEffect, useReducer } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
 import type { Status, Units, SavedLocation } from './types';
-import { describeWeather } from './weatherDescription';
 import { toCelsius } from './temperature';
 import { savedLocationsReducer } from './savedLocationsReducer';
 import { SavedLocations } from './components/SavedLocations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { CrashButton } from './components/CrashButton';
+import { WeatherCard } from './components/WeatherCard';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
@@ -99,16 +99,8 @@ export function App() {
 
         {status === 'loading' && <output>Loading weather…</output>}
 
-        {status === 'success' && weather && (
-          <div>
-            <p>
-              {weather.name}: {Math.round(weather.temperature)}
-              {lastSearch?.units === 'imperial' ? '°F' : '°C'}, {describeWeather(weather.code)}
-            </p>
-            <button type="button" onClick={handleSave}>
-              Save location
-            </button>
-          </div>
+        {status === 'success' && weather && lastSearch && (
+          <WeatherCard weather={weather} units={lastSearch.units} onSave={handleSave} />
         )}
 
         {status === 'error' && <p role="alert">{error}</p>}
