@@ -150,9 +150,9 @@
 
 - **Did:** Planned the fallback for the saved list.
 
-- **Options considered:** (A) only a message; (B) a "Try again" button; (C) a "Clear saved cities" button. Compared: whether broken data in storage crashes again, and whether the user loses cities without a reason.
+- **Options considered:** (A) only a message; (B) a "Try again" button; (C) a "Clear saved locations" button. Compared: whether broken data in storage crashes again, and whether the user loses cities without a reason.
 
-- **Decision & justification:** Choose B + C: "Try again" first, because a one-time crash shouldn't delete the user's cities, and "Clear saved cities" if it keeps crashing, because broken data in storage would crash again after every retry or refresh.
+- **Decision & justification:** Choose B + C: "Try again" first, because a one-time crash shouldn't delete the user's cities, and "Clear saved locations" if it keeps crashing, because broken data in storage would crash again after every retry or refresh.
 
 - **Known limit:** If the list is broken and the user presses Save, the reducer crashes in `App`, outside the boundary, so the whole page goes blank.
 

@@ -14,6 +14,7 @@ import { describeWeather } from './weatherDescription';
 import { toCelsius } from './temperature';
 import { savedLocationsReducer } from './savedLocationsReducer';
 import { SavedLocations } from './components/SavedLocations';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useLocalStorage } from './hooks/useLocalStorage';
 
 export function App() {
@@ -114,7 +115,9 @@ export function App() {
 
       <section>
         <h2>Saved locations</h2>
-        <SavedLocations locations={savedLocations} dispatch={dispatch} />
+        <ErrorBoundary onClear={() => dispatch({ type: 'cleared' })}>
+          <SavedLocations locations={savedLocations} dispatch={dispatch} />
+        </ErrorBoundary>
       </section>
     </main>
   );
