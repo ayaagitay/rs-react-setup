@@ -241,3 +241,15 @@
 - **Concepts explained:** GitHub Actions runs the checks after every push. When they pass, a second workflow builds the app and publishes it.
 
 - **Skills used:** /log-decision
+
+## 2026-12-15 — Splitting SavedLocationItem
+
+- **Did:** Cleaned up the lint warnings in the tests and moved the refetch effect from `SavedLocationItem` into a custom hook.
+
+- **Options considered:** (A) move the refetch effect into a custom hook; (B) move the weather lines into a small component. Compared: which part does a different job from the rest, and which part is useful to read and test alone.
+
+- **Decision & justification:** Choose A, because fetching new weather is a different job from showing one saved city. It's the same split as `useWeatherSearch` in `App`, and the tricky refetch logic can then be read and tested on its own, while the component only draws the city.
+
+- **Concepts explained:** The `max-lines-per-function` lint rule warns when a function has more than 50 lines. A custom hook is a function whose name starts with `use` and that can call other hooks.
+
+- **Skills used:** /log-decision
