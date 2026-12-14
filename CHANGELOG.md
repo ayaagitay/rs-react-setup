@@ -121,3 +121,15 @@
 - **Concepts explained:** An effect runs again only when a value in its dependency list changes.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 5: who owns the saved list
+
+- **Did:** Explored `localStorage` in the browser console. Planned the `useLocalStorage` hook.
+
+- **Options considered:** (A) the hook owns the list, like `useState`, and the reducer runs inside its setter; (B) `useReducer` owns the list, the hook gives the start value, and an effect saves each change. Compared: how many places hold the list, reusing the hook for other values, and whether `dispatch` stays the same function.
+
+- **Decision & justification:** Choose B because `useReducer` keeps owning the list, so `dispatch` stays the same function and a loading city's effect isn't cancelled and restarted on every `App` render. The hook only gives the starting value and saves each change in an effect. The cost is that the list is in two places for a moment, but the hook's copy is only used as the starting value.
+
+- **Concepts explained:** `localStorage` stores only text, so values go through `JSON.stringify` and `JSON.parse`. `getItem` returns `null` for a missing key, and `JSON.parse` throws on broken text.
+
+- **Skills used:** /log-decision
