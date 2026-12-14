@@ -96,3 +96,15 @@
 - **Concepts explained:** Hooks can't be called inside a loop, only at the top level of a component. When a component leaves the page (unmounts), its effect's cleanup runs.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 4: how Refetch gets the weather
+
+- **Did:** Planned a separate function in `src/api/weather.ts` that gets the weather by coordinates.
+
+- **Options considered:** (A) call `fetchWeather` again with the saved name; (B) move the weather request into its own function that takes coordinates. Compared: how many requests one refetch makes, whether a name always gives the same place, and how much working code changes.
+
+- **Decision & justification:** Choose B because Refetch should get the weather for exactly the place the user saved, using its stored coordinates, instead of searching the name again and maybe getting a different city with the same name. It also needs one request instead of two, and the change to `weather.ts` is only moving existing lines into a new function.
+
+- **Concepts explained:** Refactoring means changing how the code is organised without changing what it does.
+
+- **Skills used:** /log-decision

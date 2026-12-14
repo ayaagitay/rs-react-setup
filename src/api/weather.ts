@@ -16,6 +16,36 @@ export interface WeatherResult {
   code: number;
 }
 
+export interface CurrentWeather {
+  temperature: number;
+  code: number;
+}
+
+export async function fetchCurrentWeather(
+  latitude: number,
+  longitude: number,
+  units: Units,
+  signal: AbortSignal,
+): Promise<CurrentWeather> {
+  const temperatureUnit = units === 'imperial' ? 'fahrenheit' : 'celsius';
+  const weatherUrl =
+    'https://api.open-meteo.com/v1/forecast' +
+    `?latitude=${latitude}&longitude=${longitude}` +
+    `&current=temperature_2m,weather_code&temperature_unit=${temperatureUnit}`;
+  const weatherResponse = await fetch(weatherUrl, { signal });
+
+  if (!weatherResponse.ok) {
+    throw new Error("Can't load the weather right now. Please try again later.");
+  }
+
+  const weatherData: ForecastResponse = await weatherResponse.json();
+
+  return {
+    temperature: weatherData.current.temperature_2m,
+    code: weatherData.current.weather_code,
+  };
+}
+
 export async function fetchWeather(
   city: string,
   units: Units,
@@ -35,25 +65,14 @@ export async function fetchWeather(
     throw new Error(`We couldn't find a city called "${city}". Check the spelling and try again.`);
   }
 
-  const temperatureUnit = units === 'imperial' ? 'fahrenheit' : 'celsius';
-  const weatherUrl =
-    'https://api.open-meteo.com/v1/forecast' +
-    `?latitude=${place.latitude}&longitude=${place.longitude}` +
-    `&current=temperature_2m,weather_code&temperature_unit=${temperatureUnit}`;
-  const weatherResponse = await fetch(weatherUrl, { signal });
-
-  if (!weatherResponse.ok) {
-    throw new Error("Can't load the weather right now. Please try again later.");
-  }
-
-  const weatherData: ForecastResponse = await weatherResponse.json();
+  const current = await fetchCurrentWeather(place.latitude, place.longitude, units, signal);
 
   return {
     name: place.name,
     latitude: place.latitude,
     longitude: place.longitude,
-    temperature: weatherData.current.temperature_2m,
-    code: weatherData.current.weather_code,
+    temperature: current.temperature,
+    code: current.code,
   };
 }
 
