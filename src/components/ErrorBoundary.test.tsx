@@ -4,15 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CrashButton } from './CrashButton';
 import { ErrorBoundary } from './ErrorBoundary';
 
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('ErrorBoundary', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('shows a message when the list crashes', async () => {
     const user = userEvent.setup();
     render(
@@ -32,7 +32,9 @@ describe('ErrorBoundary', () => {
       expect.anything(),
     );
   });
+});
 
+describe('ErrorBoundary: recovery', () => {
   it('brings the list back after Try again', async () => {
     const user = userEvent.setup();
     render(

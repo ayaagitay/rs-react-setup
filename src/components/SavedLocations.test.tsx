@@ -25,7 +25,7 @@ describe('SavedLocations', () => {
     render(<SavedLocations locations={[london]} dispatch={vi.fn()} />);
 
     expect(screen.getByText('London')).toBeInTheDocument();
-    expect(screen.getByText(/50°F, Overcast/)).toBeInTheDocument();
+    expect(screen.getByText(/50°F, Overcast/u)).toBeInTheDocument();
   });
 
   it('asks to remove a location', async () => {
@@ -53,7 +53,7 @@ describe('SavedLocations', () => {
     render(<SavedLocations locations={[failedLondon]} dispatch={vi.fn()} />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('No internet');
-    expect(screen.getByText(/50°F, Overcast/)).toBeInTheDocument();
+    expect(screen.getByText(/50°F, Overcast/u)).toBeInTheDocument();
   });
 });
 

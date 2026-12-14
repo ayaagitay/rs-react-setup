@@ -2,15 +2,15 @@ import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLocalStorage } from './useLocalStorage';
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('useLocalStorage', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('returns the start value when nothing is saved', () => {
     const { result } = renderHook(() => useLocalStorage<string[]>('cities', ['Rome']));
     const [savedValue] = result.current;

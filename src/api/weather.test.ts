@@ -2,21 +2,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchWeather, toErrorMessage } from './weather';
 
 function fakeWeatherServer() {
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
     if (String(url).includes('geocoding')) {
-      return Response.json({
-        results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
-      });
+      return Promise.resolve(
+        Response.json({
+          results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
+        }),
+      );
     }
-    return Response.json({ current: { temperature_2m: 12, weather_code: 3 } });
+    return Promise.resolve(Response.json({ current: { temperature_2m: 12, weather_code: 3 } }));
   });
 }
 
-describe('fetchWeather', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
+describe('fetchWeather', () => {
   it('returns the place and the weather when everything works', async () => {
     fakeWeatherServer();
 
@@ -45,7 +47,9 @@ describe('fetchWeather', () => {
       expect.anything(),
     );
   });
+});
 
+describe('fetchWeather: units', () => {
   it('asks for Celsius when the units are metric', async () => {
     const fakeFetch = fakeWeatherServer();
 
@@ -67,7 +71,9 @@ describe('fetchWeather', () => {
       expect.anything(),
     );
   });
+});
 
+describe('fetchWeather: errors', () => {
   it('fails with a friendly message when the city is not found', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}));
 
@@ -85,13 +91,15 @@ describe('fetchWeather', () => {
   });
 
   it('fails with a friendly message when the weather server has an error', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
       if (String(url).includes('geocoding')) {
-        return Response.json({
-          results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
-        });
+        return Promise.resolve(
+          Response.json({
+            results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
+          }),
+        );
       }
-      return new Response(null, { status: 500 });
+      return Promise.resolve(new Response(null, { status: 500 }));
     });
 
     await expect(fetchWeather('London', 'metric', new AbortController().signal)).rejects.toThrow(

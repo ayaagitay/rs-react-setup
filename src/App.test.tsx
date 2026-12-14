@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
 function fakeWeatherServer() {
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
     if (String(url).includes('geocoding')) {
-      return Response.json({
-        results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
-      });
+      return Promise.resolve(
+        Response.json({
+          results: [{ name: 'London', latitude: 51.5, longitude: -0.12 }],
+        }),
+      );
     }
-    return Response.json({ current: { temperature_2m: 12, weather_code: 3 } });
+    return Promise.resolve(Response.json({ current: { temperature_2m: 12, weather_code: 3 } }));
   });
 }
 
@@ -20,16 +22,16 @@ async function searchAndSave(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Save location' }));
 }
 
+beforeEach(() => {
+  localStorage.clear();
+  fakeWeatherServer();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('App', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    fakeWeatherServer();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('renders the starting heading', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
@@ -67,7 +69,9 @@ describe('App', () => {
     const savedList = screen.getByRole('list');
     expect(within(savedList).getByText('London')).toBeInTheDocument();
   });
+});
 
+describe('App: search', () => {
   it('shows an error for an unknown city', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}));
     const user = userEvent.setup();
@@ -89,6 +93,6 @@ describe('App', () => {
     expect(screen.getByText('London: 12°F, Overcast')).toBeInTheDocument();
 
     const savedList = screen.getByRole('list');
-    expect(within(savedList).getByText(/12°F, Overcast/)).toBeInTheDocument();
+    expect(within(savedList).getByText(/12°F, Overcast/u)).toBeInTheDocument();
   });
 });

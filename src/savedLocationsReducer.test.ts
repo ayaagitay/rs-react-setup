@@ -15,7 +15,7 @@ function makeLocation(id: string, changes: Partial<SavedLocation> = {}): SavedLo
   };
 }
 
-describe('savedLocationsReducer', () => {
+describe('savedLocationsReducer: changing the list', () => {
   it('adds a new city to the end of the list', () => {
     const london = makeLocation('london');
     const paris = makeLocation('paris');
@@ -34,7 +34,7 @@ describe('savedLocationsReducer', () => {
     });
 
     const result = savedLocationsReducer(state, { type: 'added', location: londonAgain });
-    expect(result).toBe(state); // the very same list, nothing added
+    expect(result).toBe(state);
   });
 
   it('removes only the city with that id', () => {
@@ -46,6 +46,16 @@ describe('savedLocationsReducer', () => {
     expect(result).toEqual([paris]);
   });
 
+  it('cleared: empties the list', () => {
+    const result = savedLocationsReducer([makeLocation('london'), makeLocation('paris')], {
+      type: 'cleared',
+    });
+
+    expect(result).toEqual([]);
+  });
+});
+
+describe('savedLocationsReducer: refetching', () => {
   it('fetchStarted: sets loading, clears the old error and keeps the old weather', () => {
     const london = makeLocation('london', { status: 'error', error: 'Old error' });
 
@@ -62,7 +72,7 @@ describe('savedLocationsReducer', () => {
 
     const result = savedLocationsReducer([london, paris], { type: 'fetchStarted', id: 'london' });
 
-    expect(result[1]).toBe(paris); // the same object, untouched
+    expect(result[1]).toBe(paris);
   });
 
   it('fetchSucceeded: replaces the weather, sets success and clears the error', () => {
@@ -92,13 +102,5 @@ describe('savedLocationsReducer', () => {
     expect(result.status).toBe('error');
     expect(result.error).toBe('No internet');
     expect(result.weather).toEqual(london.weather);
-  });
-
-  it('cleared: empties the list', () => {
-    const result = savedLocationsReducer([makeLocation('london'), makeLocation('paris')], {
-      type: 'cleared',
-    });
-
-    expect(result).toEqual([]);
   });
 });
