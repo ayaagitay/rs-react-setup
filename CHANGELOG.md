@@ -181,3 +181,13 @@
 - **Concepts explained:** Components hold what the user sees; custom hooks hold state and effects the user doesn't see.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — When to write the tests
+
+- **Did:** Built Features 2–7 first and split `App` into components and hooks. Coverage on GitHub is 22% before the tests.
+
+- **Options considered:** (A) write tests together with each feature; (B) write the tests at the end. Compared: how fast the features are built, and how long the GitHub check stays red.
+
+- **Decision & justification:** Choose B so the tests wouldn't break while code was still moving into new components and hooks.
+
+- **Skills used:** /log-decision
