@@ -108,3 +108,16 @@
 - **Concepts explained:** Refactoring means changing how the code is organised without changing what it does.
 
 - **Skills used:** /log-decision
+-
+
+## 2026-12-14 — Feature 4 and 6: what starts a refetch
+
+- **Did:** Moved the weather request into `fetchCurrentWeather`. Planned the effect for the Refetch button.
+
+- **Options considered:** (A) the effect watches the city's `status` and fetches when it's `loading`; (B) the effect watches a click counter inside the city component. Compared: two fast clicks, closing the page while a city is loading, and how many places say that a city is loading.
+
+- **Decision & justification:** Choose A because the city's status is the single place that says "London is loading": a second fast click doesn't change it, so no duplicate request starts, and after a reload a city saved as `loading` fetches again by itself instead of being stuck.
+
+- **Concepts explained:** An effect runs again only when a value in its dependency list changes.
+
+- **Skills used:** /log-decision
