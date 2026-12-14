@@ -6,22 +6,20 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { SearchBar } from './components/SearchBar';
-import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
-import type { Status, Units, SavedLocation } from './types';
+import type { Units, SavedLocation } from './types';
 import { toCelsius } from './temperature';
 import { SavedLocations } from './components/SavedLocations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CrashButton } from './components/CrashButton';
 import { WeatherCard } from './components/WeatherCard';
 import { useSavedLocations } from './hooks/useSavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
-  const [status, setStatus] = useState<Status>('idle');
-  const [weather, setWeather] = useState<WeatherResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { status, weather, error } = useWeatherSearch(lastSearch);
   const { savedLocations, dispatch } = useSavedLocations();
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
@@ -46,32 +44,6 @@ export function App() {
 
     dispatch({ type: 'added', location });
   }
-
-  useEffect(() => {
-    if (lastSearch === null) return;
-
-    const controller = new AbortController();
-
-    async function loadWeather(city: string, units: Units) {
-      setStatus('loading');
-      setError(null);
-      try {
-        const result = await fetchWeather(city, units, controller.signal);
-
-        setWeather(result);
-        setStatus('success');
-      } catch (caughtError) {
-        if (controller.signal.aborted) return;
-
-        setError(toErrorMessage(caughtError));
-        setStatus('error');
-      }
-    }
-
-    loadWeather(lastSearch.city, lastSearch.units);
-
-    return () => controller.abort();
-  }, [lastSearch]);
 
   return (
     <main>
