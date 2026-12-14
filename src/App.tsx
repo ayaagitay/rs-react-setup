@@ -6,25 +6,23 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState, useEffect, useReducer } from 'react';
+import { useState, useEffect } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
 import type { Status, Units, SavedLocation } from './types';
 import { toCelsius } from './temperature';
-import { savedLocationsReducer } from './savedLocationsReducer';
 import { SavedLocations } from './components/SavedLocations';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { useLocalStorage } from './hooks/useLocalStorage';
 import { CrashButton } from './components/CrashButton';
 import { WeatherCard } from './components/WeatherCard';
+import { useSavedLocations } from './hooks/useSavedLocations';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [weather, setWeather] = useState<WeatherResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [storedLocations, saveLocations] = useLocalStorage<SavedLocation[]>('savedLocations', []);
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, storedLocations);
+  const { savedLocations, dispatch } = useSavedLocations();
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
   }
@@ -74,10 +72,6 @@ export function App() {
 
     return () => controller.abort();
   }, [lastSearch]);
-
-  useEffect(() => {
-    saveLocations(savedLocations);
-  }, [savedLocations, saveLocations]);
 
   return (
     <main>
