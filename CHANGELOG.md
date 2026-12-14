@@ -133,3 +133,27 @@
 - **Concepts explained:** `localStorage` stores only text, so values go through `JSON.stringify` and `JSON.parse`. `getItem` returns `null` for a missing key, and `JSON.parse` throws on broken text.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 7: where the Error Boundary goes
+
+- **Did:** Read about Error Boundaries and planned where to use one.
+
+- **Options considered:** (A) around the whole app; (B) around the saved list; (C) around each saved city. Compared: what the user can still use after a crash, and which crashes each place catches.
+
+- **Decision & justification:** Choose B because the most likely crash is broken saved data in the list (the `as T` case), and with the boundary only around the saved list, the search keeps working when the list fails. C wouldn't catch it, because the list itself crashes before any city is drawn.
+
+- **Concepts explained:** An Error Boundary catches errors that happen while its children are being drawn and shows a fallback instead. It must be a class component, because hooks can't catch render errors.
+
+- **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 7: how the user recovers from a crash
+
+- **Did:** Planned the fallback for the saved list.
+
+- **Options considered:** (A) only a message; (B) a "Try again" button; (C) a "Clear saved cities" button. Compared: whether broken data in storage crashes again, and whether the user loses cities without a reason.
+
+- **Decision & justification:** Choose B + C: "Try again" first, because a one-time crash shouldn't delete the user's cities, and "Clear saved cities" if it keeps crashing, because broken data in storage would crash again after every retry or refresh.
+
+- **Known limit:** If the list is broken and the user presses Save, the reducer crashes in `App`, outside the boundary, so the whole page goes blank.
+
+- **Skills used:** /log-decision

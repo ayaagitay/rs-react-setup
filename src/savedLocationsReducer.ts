@@ -9,7 +9,8 @@ export type SavedLocationsAction =
       id: string;
       weather: { tempC: number; code: number; fetchedAt: number };
     }
-  | { type: 'fetchFailed'; id: string; error: string };
+  | { type: 'fetchFailed'; id: string; error: string }
+  | { type: 'cleared' };
 
 export function savedLocationsReducer(
   state: SavedLocation[],
@@ -41,6 +42,8 @@ export function savedLocationsReducer(
           ? { ...location, status: 'error', error: action.error }
           : location,
       );
+    case 'cleared':
+      return [];
 
     default:
       return state;
