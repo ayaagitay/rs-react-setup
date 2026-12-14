@@ -217,3 +217,15 @@
 - **Concepts explained:** `vi.fn()` is a fake function that remembers its calls, so a test can check what a component passes on.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 2: page layout and where the CSS goes
+
+- **Did:** Finished the tests (60 tests, 96% statement coverage). Planned the layout.
+
+- **Options considered:** Layout: (A) one column; (B) side by side on wide screens. CSS: (A) one file; (B) CSS Modules, one file per component. Compared: what is visible with many saved cities, how easy it is to find a style, and whether class names can clash.
+
+- **Decision & justification:** Side by side on wide screens, because with many saved cities a single column pushes the list far below the result, and I want to see the result and the list at the same time when I click Save. On a phone it becomes one column. It's only a few extra lines of CSS Grid. One CSS file, because the app is small (about 100 lines of CSS and a few class names), so it is easy to search and name clashes are easy to avoid. It's also the simplest to explain: one file imported once. For a bigger app I'd choose CSS Modules.
+
+- **Concepts explained:** CSS Grid puts boxes into columns. A media query adds the second column only when the screen is wide enough.
+
+- **Skills used:** /log-decision

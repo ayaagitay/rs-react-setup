@@ -72,7 +72,7 @@ export function App() {
         {status === 'error' && <p role="alert">{error}</p>}
       </section>
 
-      <section>
+      <section className="saved">
         <h2>Saved locations</h2>
         <ErrorBoundary onClear={() => dispatch({ type: 'cleared' })}>
           <SavedLocations locations={savedLocations} dispatch={dispatch} />

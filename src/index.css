@@ -1,0 +1,167 @@
+/* Step 1: the whole page */
+
+body {
+  margin: 0; /* remove the default space around the page */
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  background-color: #f2f5fa;
+  color: #1c2333;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 60rem; /* not wider than 60rem */
+  margin: 0 auto; /* centred */
+  padding: 1.5rem 1rem; /* space at the edges */
+}
+
+/* Step 2: the three boxes (search, result, saved locations) */
+
+section {
+  padding: 1.25rem;
+  border: 1px solid #d9dee8;
+  border-radius: 12px;
+  background-color: #ffffff;
+  overflow-wrap: anywhere; /* a very long city name goes to the next line */
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+/* Step 3: one column on a phone, two columns on a wide screen */
+
+main {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 800px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr; /* title, search, result: the last row takes the extra space */
+    align-items: start;
+  }
+
+  h1 {
+    grid-column: 1 / -1; /* the title goes across both columns */
+  }
+
+  .saved {
+    grid-column: 2; /* saved locations on the right */
+    grid-row: 2 / span 2; /* next to both search and result */
+  }
+}
+
+/* Step 4: the form, the saved list and the error text */
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: #5b6577;
+}
+
+/* the City field gets wider or narrower, so Units and Search stay next to each other */
+label:first-child {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #c8cfdc;
+  border-radius: 8px;
+}
+
+button {
+  background-color: #2f6fed;
+  border-color: #2f6fed;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: #2258c4;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid #9ab8f7; /* clear focus for keyboard users */
+  outline-offset: 1px;
+}
+
+ul {
+  list-style: none;
+  margin: 0 0 0.75rem; /* space between the list and the button under it */
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+li {
+  padding: 0.75rem;
+  border: 1px solid #d9dee8;
+  border-radius: 8px;
+  font-weight: 600; /* the city name */
+}
+
+li p {
+  margin: 0.25rem 0;
+  font-weight: 400;
+}
+
+li button,
+[role='alert'] button {
+  margin: 0.5rem 0.5rem 0 0; /* space between buttons that are next to each other */
+}
+
+/* quieter buttons in the list, so Search and Save stand out */
+li button {
+  background-color: #ffffff;
+  color: #2f6fed;
+}
+
+li button:hover:not(:disabled) {
+  background-color: #e8effd;
+}
+
+[role='alert'] {
+  color: #c4322b;
+}
+
+output {
+  display: block;
+  color: #5b6577;
+}
