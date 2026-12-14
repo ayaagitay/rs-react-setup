@@ -17,6 +17,7 @@ export function savedLocationsReducer(
 ): SavedLocation[] {
   switch (action.type) {
     case 'added':
+      if (state.some((location) => location.id === action.location.id)) return state;
       return [...state, action.location];
 
     case 'removed':

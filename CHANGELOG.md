@@ -74,3 +74,13 @@
 - **Concepts explained:** `map` returns a new array with one changed copy. React compares the old and new array, so changing the old one with `push` may not update the page.
 
 - **Skills used:** /log-decision
+
+## 2026-12-14 — Feature 4: id of a saved city
+
+- **Did:** Planned where each `SavedLocation` field comes from when Save is pressed.
+
+- **Options considered:** (A) a random id from `crypto.randomUUID()`; (B) an id made from the city's data. Compared: what happens when the same city is saved twice, and when it's saved in both metric and imperial.
+
+- **Decision & justification:** Choose B with the units in the id (latitude, longitude, units), because saving the same city twice in the same units shouldn't create a duplicate, but saving it once in metric and once in imperial should be allowed. The reducer skips `added` if that id already exists.
+
+- **Skills used:** /log-decision

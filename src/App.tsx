@@ -6,20 +6,43 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useReducer } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { fetchWeather, toErrorMessage, type WeatherResult } from './api/weather';
-import type { Status, Units } from './types';
+import type { Status, Units, SavedLocation } from './types';
 import { describeWeather } from './weatherDescription';
+import { toCelsius } from './temperature';
+import { savedLocationsReducer } from './savedLocationsReducer';
 
 export function App() {
   const [lastSearch, setLastSearch] = useState<{ city: string; units: Units } | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [weather, setWeather] = useState<WeatherResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
 
   function handleSearch(city: string, units: Units) {
     setLastSearch({ city, units });
+  }
+
+  function handleSave() {
+    if (weather === null || lastSearch === null) return;
+
+    const location: SavedLocation = {
+      id: `${weather.latitude},${weather.longitude},${lastSearch.units}`,
+      name: weather.name,
+      latitude: weather.latitude,
+      longitude: weather.longitude,
+      units: lastSearch.units,
+      weather: {
+        tempC: toCelsius(weather.temperature, lastSearch.units),
+        code: weather.code,
+        fetchedAt: Date.now(),
+      },
+      status: 'success',
+    };
+
+    dispatch({ type: 'added', location });
   }
 
   useEffect(() => {
@@ -69,13 +92,31 @@ export function App() {
         {status === 'loading' && <output>Loading weather…</output>}
 
         {status === 'success' && weather && (
-          <p>
-            {weather.name}: {Math.round(weather.temperature)}
-            {lastSearch?.units === 'imperial' ? '°F' : '°C'}, {describeWeather(weather.code)}
-          </p>
+          <div>
+            <p>
+              {weather.name}: {Math.round(weather.temperature)}
+              {lastSearch?.units === 'imperial' ? '°F' : '°C'}, {describeWeather(weather.code)}
+            </p>
+            <button type="button" onClick={handleSave}>
+              Save location
+            </button>
+          </div>
         )}
 
         {status === 'error' && <p role="alert">{error}</p>}
+      </section>
+
+      <section>
+        <h2>Saved locations</h2>
+        {savedLocations.length === 0 ? (
+          <p>No saved locations yet.</p>
+        ) : (
+          <ul>
+            {savedLocations.map((location) => (
+              <li key={location.id}>{location.name}</li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );
