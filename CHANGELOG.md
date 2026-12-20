@@ -18,12 +18,12 @@
 
 - **Concepts explained:** In declarative mode the router only matches URLs to components; fetching stays in the components. In data mode the router also loads data before it shows a route.
 
-## 2026-12-21 — Scope and order of work
+## 2026-12-21 — Route tree and where the 404 page goes
 
-- **Did:** Planned the order of work: setup → layout with `Outlet` → About → 404 → list with pagination in the URL → search in the URL → unit tests (≥80% statements) → E2E for pagination, search and 404 → deploy → PR into `routing`.
+- **Did:** Sketched the route tree: a pathless `Layout` (header, nav, `<Outlet />`) with three children: `/` → `CatalogPage`, `/about` → `AboutPage`, `*` → `NotFoundPage`.
 
-- **Options considered:** Build all nine features, or leave out master-detail (Feature 4) and its E2E journey. Compared: the points each feature is worth, which features have penalties when they're missing (E2E, coverage, deploy, `CHANGELOG.md`), and how much time is left.
+- **Options considered:** Put the 404 route inside the shared layout or outside it. Compared: what the user sees on a wrong URL and how they get back into the app.
 
-- **Decision & justification:** Deferred by student — master-detail (Feature 4) and the open/close-detail E2E journey are left out for now; revisit after the PR is ready, if there is time.
+- **Decision & justification:** Inside the layout, because someone who lands on a wrong URL still sees the nav and can click back to the catalog, not just the single link on the 404 page.
 
-- **TODO:** Decisions still to make before their steps: URL schema, unit test strategy, E2E structure, where to deploy (Netlify planned; reason still to give).
+- **Concepts explained:** A layout route keeps its parts (header, nav) on screen while the child route drawn in its `Outlet` changes, so moving between pages doesn't reload the whole page. A plain `<a href>` makes the browser load the page again from the server, so React starts from zero and state is lost; `Link` and `NavLink` stop that and change the URL with the History API (`pushState`), so only the `Outlet` content changes.
