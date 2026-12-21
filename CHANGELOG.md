@@ -113,3 +113,21 @@
 - **Options considered:** An input with its own state or an uncontrolled input with `defaultValue`, and a `key` on `SearchBar` made from the URL's search. Compared: what the input shows after going Back from "rick" to an empty search, and whether state is needed at all.
 
 - **Decision & justification:** An uncontrolled input with `defaultValue`, plus `key={search}` on `SearchBar`. `defaultValue` only sets the value once, when the input first mounts, so on its own it wouldn't update after Back. With the key, `SearchBar` remounts when the URL's search changes and the input shows the new value. No `useState` is needed.
+
+## 2026-12-21 — Master-detail: now or later
+
+- **Did:** Finished search and looked at what Feature 4 (master-detail) still needs: fetching one character, a detail component, a `character/:id` child route, links that keep the query string, tests and layout.
+
+- **Options considered:** Build it now, or after the tests, the deploy and the PR. Compared: the time left, what is lost if time runs out halfway, and whether tests would need rewriting.
+
+- **Decision & justification:** Deferred by student — the tests come first; revisit after the PR is ready, if there is time.
+
+## 2026-12-21 — Unit test strategy
+
+- **Did:** Wrote 15 tests for routing, pagination, search and errors, all through `App` with `MemoryRouter` and a fake `fetch` (100% statements, 83% branches).
+
+- **Options considered:** Test everything through `App`, test each component on its own, or mix the two. Compared: which one notices parts that are connected wrongly, how quickly a failure points to the cause, and how many tests break when code moves between components.
+
+- **Decision & justification:** Declined by student — chose testing everything through `App`, but gave no reason when asked. Justification still owed.
+
+- **Concepts explained:** Coverage shows which lines ran, not which behaviour is protected. `MemoryRouter` has no Back button, so a small test-only component calls `navigate(-1)`.
