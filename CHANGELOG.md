@@ -131,3 +131,25 @@
 - **Decision & justification:** Declined by student — chose testing everything through `App`, but gave no reason when asked. Justification still owed.
 
 - **Concepts explained:** Coverage shows which lines ran, not which behaviour is protected. `MemoryRouter` has no Back button, so a small test-only component calls `navigate(-1)`.
+
+## 2026-12-21 — Unit test strategy: the reason
+
+- **Did:** Gave the justification that was still owed in the "Unit test strategy" entry.
+
+- **Decision & justification:** I test mostly through `App` in a `MemoryRouter`, because that's how the user uses the app and it catches parts that are wired up wrong.
+
+## 2026-12-21 — E2E: how the specs are organised
+
+- **Did:** Planned the Playwright specs for pagination, search and 404.
+
+- **Options considered:** (A) selectors written directly in each test; (B) a page-object helper. Compared: how many tests share the same steps, how many places change if a button is renamed, and how easy a test is to read on its own.
+
+- **Decision & justification:** A, inline selectors. There are only 3–4 short specs and they barely share steps, so a page object would add a file without saving code. Each test reads top to bottom on its own. If a button gets renamed, I change it in one or two places, which is fine at this size.
+
+## 2026-12-21 — E2E: real API or fake answers
+
+- **Did:** Chose what the E2E tests talk to.
+
+- **Options considered:** (A) the real Rick & Morty API; (B) fake answers with `page.route()`. Compared: what happens in CI if the API is slow or down, whether an API change is noticed, and what the unit tests already cover.
+
+- **Decision & justification:** A, the real API. The unit tests already use a fake `fetch` for every case (empty, 404, network and server errors), so E2E is the place to check that the real app works with the real API, and that's also how I'd notice if the API changed. The risk is that a slow or down API makes CI fail, so the checks stay loose (the URL and that some result is visible, not exact names or counts), and I rely on Playwright's auto-waiting instead of fixed timeouts.

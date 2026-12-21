@@ -98,6 +98,14 @@ describe('pagination', () => {
     expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument();
   });
 
+  it('turns an invalid page into page 1', async () => {
+    renderApp('/?page=abc');
+    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument();
+    expect(lastUrl()).toContain('page=1');
+  });
+});
+
+describe('pagination buttons', () => {
   it('disables Previous on the first page', async () => {
     renderApp('/?page=1');
     await screen.findByText('Rick Sanchez');
@@ -110,12 +118,6 @@ describe('pagination', () => {
     await screen.findByText('Rick Sanchez');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
-  });
-
-  it('turns an invalid page into page 1', async () => {
-    renderApp('/?page=abc');
-    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument();
-    expect(lastUrl()).toContain('page=1');
   });
 });
 
