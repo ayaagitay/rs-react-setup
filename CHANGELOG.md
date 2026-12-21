@@ -37,3 +37,33 @@
 - **Decision & justification:** C, the list in the query and the detail in the path, because page and search are optional view settings that can be combined, while the character id says which thing you're looking at, and putting it in the path makes it a child route of the list, so it renders beside it through the `Outlet`.
 
 - **Concepts explained:** The query string isn't part of route matching, so `/character/5?page=3&search=rick` still matches the detail route, and the list reads `page` and `search` from the same query string, so it keeps showing page 3 of the "rick" results.
+
+## 2026-12-21 — Character data and "no results" from the API
+
+- **Did:** Explored the Rick & Morty API in the browser (`?page=2&name=rick` and `?name=zzzz`) and planned `src/types.ts` and `src/api/characters.ts`.
+
+- **Options considered:** Which character fields to type (the whole object or only what the list shows), and how the fetch function reports a search with no results (the API answers `404` with `{ "error": "There is nothing here" }`) compared to a real failure. Compared: what the page needs to show a friendly message vs a real error, like "city not found" in Task 1.
+
+- **Decision & justification:** The `Character` type has only `id`, `name`, `status`, `species` and `image`, because the list shows image, name, status and species and needs the id for the key and later for the detail link; more fields come with the detail view. `info.pages` gives the page count, used to disable Next on the last page. A `404` means "nothing found", so the function returns `null` and the page shows "No characters found"; any other non-ok status or a network error throws, and the page shows a real error message.
+
+- **Concepts explained:** `info` holds `count`, `pages`, `next` and `prev` (`null` at the ends).
+
+## 2026-12-21 — A page number past the last page, and the type of `status`
+
+- **Did:** Checked `?page=99` in the browser: the API answers with the same `404` and `{ "error": "There is nothing here" }` as a search with no results.
+
+- **Options considered:** Page past the end: show the same "No characters found" message, or handle it as a separate case. `status`: type it as `string`, or as the union `'Alive' | 'Dead' | 'unknown'`. Compared: how often a user reaches the case and what they see, and which type catches a typo at compile time.
+
+- **Decision & justification:** The same "No characters found" message for `?page=99`, on purpose: typing a page number by hand is rare, the user still sees a clear message, and the nav and the link back are there. `status` is the union, because with `string` a typo like `status === 'alive'` compiles and is just always false, while the union makes TypeScript report it.
+
+- **TODO:** Maybe add a "Go to page 1" link to the "No characters found" message, if there is time.
+
+## 2026-12-21 — Building the request URL and typing the response
+
+- **Did:** Planned the details of `src/types.ts` and `src/api/characters.ts` before writing them.
+
+- **Options considered:** How to type `next` and `prev`, how to build the URL when the search is empty or has a space, and how to type the JSON without `any`: a type annotation, or a runtime validator. Compared: what the API really sends, and what happens if the data has a different shape.
+
+- **Decision & justification:** `next` and `prev` are `string | null`, because `prev` is null on the first page and `next` is null on the last. `URLSearchParams` builds the URL because it encodes special characters like spaces, and `name` is only added when the search isn't empty, so an empty search loads the normal list. The JSON gets its type with `const data: CharactersResponse = await response.json()`: this trusts the API to send that shape. A validator like zod would be stricter, but for one public API with a known format this is enough for this task.
+
+- **Concepts explained:** A type annotation is only checked at compile time; it doesn't check the data that arrives while the app runs. The `404` check comes before `!response.ok`, because a 404 isn't "ok" and would throw instead of returning `null`. An aborted request is ignored by the code that called `abort()`, because only it knows the error is expected.
