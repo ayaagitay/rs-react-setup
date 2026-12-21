@@ -95,3 +95,21 @@
 - **Decision & justification:** B. `CatalogPage` only reads and validates the URL, and a child `CharacterResults` gets a key from page and search. When they change, React throws away the old component and makes a new one, so loading starts as true, data is null, and the old list can never appear under a new page number. The effect doesn't need `setLoading(true)` or `setError(null)` anymore, and it's easier for me to explain: new key, fresh component. It also brings `CatalogPage` under 50 lines. This changes the earlier decision to keep the effect in `CatalogPage`: it moves into `CharacterResults`. The error message will be "Couldn't load characters. Check your connection and try again."
 
 - **Concepts explained:** An effect runs after the render, so the first render after a page change showed the new page number above the old characters, with nothing saying it was loading. A new `key` makes React unmount the old component and mount a new one with fresh state.
+
+## 2026-12-21 — When the search goes into the URL
+
+- **Did:** Planned `SearchBar` before building it.
+
+- **Options considered:** (A) when the user submits the form; (B) while they type, usually with a debounce. Compared: how many requests one search makes, what Back does after typing "rick", and how much code and testing each needs.
+
+- **Decision & justification:** A, on submit. One search is one request and one history entry, so Back after "rick" goes straight to the previous search. With typing, every letter or pause would be a request, and Back would step through "r", "ri", "ric". Submit also needs no debounce code and is easier to test. A search always sets page back to 1, because page 5 of the new results may not exist, and the user would see "No characters found" even though there are matches.
+
+- **Concepts explained:** Typing only fills the history if each change is pushed; with `replace` it wouldn't.
+
+## 2026-12-21 — Keeping the search input in step with the URL
+
+- **Did:** Planned how the input follows the URL after Back or a link.
+
+- **Options considered:** An input with its own state or an uncontrolled input with `defaultValue`, and a `key` on `SearchBar` made from the URL's search. Compared: what the input shows after going Back from "rick" to an empty search, and whether state is needed at all.
+
+- **Decision & justification:** An uncontrolled input with `defaultValue`, plus `key={search}` on `SearchBar`. `defaultValue` only sets the value once, when the input first mounts, so on its own it wouldn't update after Back. With the key, `SearchBar` remounts when the URL's search changes and the input shows the new value. No `useState` is needed.

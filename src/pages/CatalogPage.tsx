@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import CharacterResults from '../components/CharacterResults';
+import SearchBar from '../components/SearchBar';
 
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,9 +31,14 @@ export default function CatalogPage() {
     });
   };
 
+  const handleSearch = (value: string) => {
+    setSearchParams(value ? { search: value, page: '1' } : { page: '1' });
+  };
+
   return (
     <section>
       <h1>Characters</h1>
+      <SearchBar key={search} initialValue={search} onSearch={handleSearch} />
       {isValidPage && (
         <CharacterResults
           key={`${page}-${search}`}
