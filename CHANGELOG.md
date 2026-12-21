@@ -67,3 +67,31 @@
 - **Decision & justification:** `next` and `prev` are `string | null`, because `prev` is null on the first page and `next` is null on the last. `URLSearchParams` builds the URL because it encodes special characters like spaces, and `name` is only added when the search isn't empty, so an empty search loads the normal list. The JSON gets its type with `const data: CharactersResponse = await response.json()`: this trusts the API to send that shape. A validator like zod would be stricter, but for one public API with a known format this is enough for this task.
 
 - **Concepts explained:** A type annotation is only checked at compile time; it doesn't check the data that arrives while the app runs. The `404` check comes before `!response.ok`, because a 404 isn't "ok" and would throw instead of returning `null`. An aborted request is ignored by the code that called `abort()`, because only it knows the error is expected.
+
+## 2026-12-21 — Where the list is fetched and what state it needs
+
+- **Did:** Planned the state and the effect of `CatalogPage` before building the list.
+
+- **Options considered:** (A) the fetch effect inside `CatalogPage`; (B) a custom hook that `CatalogPage` calls. Compared: how many jobs the page has, how it is tested, and whether anything else needs the same logic.
+
+- **Decision & justification:** A, the effect stays in `CatalogPage`, because it only has one job (show the list for the URL's page and search), nothing else needs this logic, and I can test it through the page with `MemoryRouter` and a mocked `fetch`. `page` and `search` are read from the URL; data, loading and error are in `useState`. The total pages come from `data.info.pages`, so they aren't separate state.
+
+- **Concepts explained:** If `page` were in both the URL and the state, they could disagree: pressing Back would change the URL but not the state, so the screen would show the wrong page.
+
+## 2026-12-21 — A missing or invalid page in the URL
+
+- **Did:** Planned what happens for `/`, `/?page=abc` and `/?page=-1`.
+
+- **Options considered:** (A) show page 1 and leave the URL alone; (B) correct the URL to `?page=1`. Compared: whether the URL always matches the visible page, the task's FAQ about `?page=1`, and where Back goes after a correction.
+
+- **Decision & justification:** B, correct the URL to `?page=1` with `replace`, because the FAQ says page must always be in the URL, the URL then always matches the screen, and `replace` means Back doesn't return to the broken URL.
+
+## 2026-12-21 — Resetting the list when the page or search changes
+
+- **Did:** Built `CharacterList`, `Pagination` and the first version of `CatalogPage`. Lint reported `setLoading(true)` directly inside the effect as an error, so the loading state needed a new plan.
+
+- **Options considered:** (A) work out `loading` while rendering, by storing which page and search the result belongs to; (B) remount a child component with a `key` made from page and search. Compared: how many state values are left, whether the old list can appear under a new page number, and which one is easier to explain.
+
+- **Decision & justification:** B. `CatalogPage` only reads and validates the URL, and a child `CharacterResults` gets a key from page and search. When they change, React throws away the old component and makes a new one, so loading starts as true, data is null, and the old list can never appear under a new page number. The effect doesn't need `setLoading(true)` or `setError(null)` anymore, and it's easier for me to explain: new key, fresh component. It also brings `CatalogPage` under 50 lines. This changes the earlier decision to keep the effect in `CatalogPage`: it moves into `CharacterResults`. The error message will be "Couldn't load characters. Check your connection and try again."
+
+- **Concepts explained:** An effect runs after the render, so the first render after a page change showed the new page number above the old characters, with nothing saying it was loading. A new `key` makes React unmount the old component and mount a new one with fresh state.
